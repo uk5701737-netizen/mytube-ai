@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ur">
 <head>
@@ -16,7 +15,7 @@ main{max-width:850px;margin:auto;padding:16px}
 h2{font-size:19px;color:#55d6a5;margin-top:0}
 label{display:block;margin:13px 0 7px}
 input,select,textarea{width:100%;padding:13px;border:1px solid #43536c;border-radius:8px;background:#101827;color:white;font-size:15px}
-textarea{min-height:120px;resize:vertical}
+textarea{min-height:140px;resize:vertical}
 button{width:100%;padding:14px;border:0;border-radius:8px;background:#20b981;color:#071b16;font-weight:bold;font-size:15px;margin-top:12px}
 .secondary{background:#34445d;color:white}
 .status{background:#293a52;padding:12px;border-radius:8px;line-height:1.7;color:#cbd8e8}
@@ -30,185 +29,109 @@ button{width:100%;padding:14px;border:0;border-radius:8px;background:#20b981;col
 <main>
 
 <div class="card">
+<h2>🔑 Gemini API Key</h2>
+<label>API Key یہاں لگائیں</label>
+<input id="apiKey" type="password" placeholder="AIza...">
+<p class="status">فری key یہاں سے ملے گی: aistudio.google.com/apikey<br>یہ key صرف آپ کے موبائل میں سیو ہوگی۔</p>
+<button class="secondary" onclick="saveData();alert('Key save ho gayi')">💾 Save Key</button>
+</div>
+
+<div class="card">
 <h2>📺 Channel Settings</h2>
 <label>Channel Name</label>
-<input id="channel" placeholder="Enter channel name">
-<label>YouTube Channel URL</label>
-<input id="channelUrl" placeholder="https://youtube.com/@channel">
+<input id="channel" placeholder="Fact Duniya">
 <label>Video Format</label>
-<select id="format">
-<option>Shorts</option><option>Long Video</option><option>Both</option>
-</select>
+<select id="format"><option>Shorts</option><option>Long Video</option></select>
 <label>Language</label>
-<select id="language">
-<option>Urdu</option><option>English</option><option>Hindi</option>
-</select>
+<select id="language"><option>Urdu</option><option>English</option><option>Hindi</option></select>
 </div>
 
 <div class="card">
 <h2>🎬 Create New Video</h2>
 <label>Video Topic</label>
-<input id="topic" placeholder="Enter video topic">
+<input id="topic" placeholder="مثال: سمندر کی گہرائی کے راز">
 <label>Duration</label>
 <select id="duration">
-<option>30 Seconds</option>
-<option>60 Seconds</option>
-<option>3 Minutes</option>
-<option>5 Minutes</option>
-<option>10 Minutes</option>
+<option>30 Seconds</option><option selected>60 Seconds</option>
+<option>3 Minutes</option><option>5 Minutes</option>
 </select>
-<label>Voice</label>
-<select id="voice">
-<option>Urdu Male Voice</option>
-<option>Urdu Female Voice</option>
-<option>English Male Voice</option>
-<option>English Female Voice</option>
-</select>
-<button onclick="generate()">✨ Generate AI Production Prompt</button>
-</div>
-
-<div class="card">
-<h2>🤖 AI Production Prompt</h2>
-<textarea id="prompt" placeholder="Your prompt will appear here..." readonly></textarea>
-<button onclick="copyText('prompt')">📋 Copy Prompt</button>
+<button onclick="generateAI()">✨ AI سے اسکرپٹ بنائیں</button>
+<p class="status" id="status">Waiting...</p>
 </div>
 
 <div class="card">
 <h2>📝 Video Script</h2>
-<textarea id="script" placeholder="Paste your AI-generated script here"></textarea>
-<button onclick="approve()">✅ Approve Script</button>
-<p class="status" id="approval">Waiting for your approval.</p>
-</div>
-
-<div class="card">
-<h2>🎥 Video Production</h2>
-<label>Final Video URL</label>
-<input id="videoUrl" placeholder="Paste generated video URL">
-<label>Production Status</label>
-<p class="status" id="production">Waiting for video production.</p>
+<textarea id="script" placeholder="اسکرپٹ یہاں آئے گا"></textarea>
+<button onclick="copyText('script')">📋 Copy Script</button>
 </div>
 
 <div class="card">
 <h2>🔎 YouTube SEO</h2>
 <label>Video Title</label>
-<input id="title" placeholder="Enter title">
+<input id="title">
 <label>Description</label>
-<textarea id="description" placeholder="Enter description"></textarea>
+<textarea id="description"></textarea>
 <label>Tags</label>
-<input id="tags" placeholder="Enter tags">
+<input id="tags">
 <button onclick="copySEO()">📋 Copy SEO Details</button>
-</div>
-
-<div class="card">
-<h2>📤 YouTube Upload</h2>
-<label>Upload Privacy</label>
-<select id="privacy">
-<option>Private</option>
-<option>Unlisted</option>
-<option>Public</option>
-</select>
-<p class="status" id="uploadStatus">
-YouTube: Not connected<br>
-Upload: Backend integration required.
-</p>
-<button class="secondary" onclick="alert('YouTube API backend and secure authorization are required before uploading.')">
-Connect YouTube
-</button>
-<button onclick="saveData()">💾 Save Project</button>
+<button class="secondary" onclick="saveData();alert('Project save ho gaya')">💾 Save Project</button>
 </div>
 
 <small>MyTube AI — Your Personal Video Studio</small>
 </main>
 
 <script>
-function generate(){
-const channel=document.getElementById('channel').value.trim();
-const topic=document.getElementById('topic').value.trim();
-if(!channel||!topic){
-alert('Please enter channel name and video topic.');
-return;
+async function generateAI(){
+  const key=apiKey.value.trim();
+  const topicVal=topic.value.trim();
+  if(!key){alert('Pehle Gemini API Key lagayen');return;}
+  if(!topicVal){alert('Pehle video topic likhen');return;}
+  status.innerText='⏳ AI script bana raha hai, thora wait karen...';
+  const prompt=`You are a professional YouTube creator for channel "${channel.value||'Fact Duniya'}".
+Topic: ${topicVal}
+Format: ${format.value}
+Language: ${language.value}
+Duration: ${duration.value}
+
+Reply ONLY in this exact format:
+TITLE: [one strong title]
+SCRIPT: [complete voiceover script with strong hook]
+DESCRIPTION: [SEO description with hashtags]
+TAGS: [comma separated tags]`;
+  try{
+    const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+key,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})
+    });
+    const data=await res.json();
+    if(data.error){status.innerText='❌ Error: '+data.error.message;return;}
+    const text=data.candidates[0].content.parts[0].text;
+    title.value=(text.match(/TITLE:\s*(.+)/)||[])[1]||'';
+    script.value=(text.match(/SCRIPT:\s*([\s\S]*?)DESCRIPTION:/)||[])[1]?.trim()||text;
+    description.value=(text.match(/DESCRIPTION:\s*([\s\S]*?)TAGS:/)||[])[1]?.trim()||'';
+    tags.value=(text.match(/TAGS:\s*(.+)/)||[])[1]||'';
+    status.innerText='✅ Script tayyar hai sir!';
+    saveData();
+  }catch(e){status.innerText='❌ Internet ya Key ka masla hai: '+e.message;}
 }
-const p=`You are a professional YouTube video creator.
-
-CHANNEL: ${channel}
-TOPIC: ${topic}
-FORMAT: ${format.value}
-LANGUAGE: ${language.value}
-DURATION: ${duration.value}
-VOICE: ${voice.value}
-
-Create a complete original video package.
-
-1. Strong opening hook.
-2. Complete engaging script.
-3. Scene-by-scene breakdown.
-4. Detailed AI visual prompts.
-5. Voiceover text.
-6. Background music and sound effects.
-7. YouTube SEO title.
-8. SEO description.
-9. Relevant tags and hashtags.
-10. Thumbnail concept.
-
-Keep facts accurate and content original.
-Return every section separately.`;
-
-document.getElementById('prompt').value=p;
-saveData();
-}
-
 function copyText(id){
-const el=document.getElementById(id);
-if(!el.value){alert('Nothing to copy.');return;}
-navigator.clipboard.writeText(el.value)
-.then(()=>alert('Copied successfully!'))
-.catch(()=>{el.select();document.execCommand('copy');alert('Copied!');});
+  const el=document.getElementById(id);
+  if(!el.value){alert('Nothing to copy');return;}
+  navigator.clipboard.writeText(el.value).then(()=>alert('Copied!'));
 }
-
-function approve(){
-if(!script.value.trim()){
-alert('Please enter your script first.');
-return;
-}
-document.getElementById('approval').innerText=
-'✅ Script approved by you. Ready for production.';
-document.getElementById('production').innerText=
-'Script approved. Video generation service needs to be connected.';
-saveData();
-}
-
 function copySEO(){
-const data=`Title: ${title.value}
-
-Description:
-${description.value}
-
-Tags:
-${tags.value}`;
-if(!title.value&&!description.value&&!tags.value){
-alert('Enter SEO details first.');
-return;
+  navigator.clipboard.writeText(`Title: ${title.value}\n\nDescription:\n${description.value}\n\nTags:\n${tags.value}`)
+  .then(()=>alert('SEO copied!'));
 }
-navigator.clipboard.writeText(data)
-.then(()=>alert('SEO details copied!'))
-.catch(()=>alert('Please copy manually.'));
-}
-
 function saveData(){
-const ids=['channel','channelUrl','format','language',
-'topic','duration','voice','prompt','script','videoUrl',
-'title','description','tags','privacy'];
-const data={};
-ids.forEach(id=>data[id]=document.getElementById(id).value);
-localStorage.setItem('mytubeProject',JSON.stringify(data));
+  const ids=['apiKey','channel','format','language','topic','duration','script','title','description','tags'];
+  const data={}; ids.forEach(id=>data[id]=document.getElementById(id).value);
+  localStorage.setItem('mytubeProject',JSON.stringify(data));
 }
-
 function loadData(){
-const data=JSON.parse(localStorage.getItem('mytubeProject')||'{}');
-Object.keys(data).forEach(id=>{
-if(document.getElementById(id))
-document.getElementById(id).value=data[id];
-});
+  const data=JSON.parse(localStorage.getItem('mytubeProject')||'{}');
+  Object.keys(data).forEach(id=>{if(document.getElementById(id))document.getElementById(id).value=data[id];});
 }
 loadData();
 </script>
