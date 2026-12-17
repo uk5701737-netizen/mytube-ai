@@ -1,57 +1,55 @@
-index.html
 
 <!DOCTYPE html>
 <html lang="ur">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MyTube AI Automation</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif}
-header{padding:22px;background:#17243a;border-bottom:1px solid #34445d}
-h1{margin:0;color:#55d6a5;font-size:25px}
-header p{color:#aab8ca;margin-bottom:0}
-main{max-width:850px;margin:auto;padding:18px}
-.card{background:#1b2940;padding:18px;border-radius:14px;margin-bottom:17px}
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif}
+header{background:#17243a;padding:22px;border-bottom:2px solid #20b981}
+h1{color:#55d6a5;margin:0}
+header p,small{color:#aab8ca}
+main{max-width:850px;margin:auto;padding:16px}
+.card{background:#1b2940;padding:18px;border-radius:13px;margin-bottom:16px}
 h2{font-size:19px;color:#55d6a5;margin-top:0}
-label{display:block;margin:13px 0 7px;color:#dce5f2}
+label{display:block;margin:13px 0 7px}
 input,select,textarea{width:100%;padding:13px;border:1px solid #43536c;border-radius:8px;background:#101827;color:white;font-size:15px}
-textarea{min-height:110px;resize:vertical}
-button{border:0;border-radius:8px;padding:13px 17px;background:#20b981;color:#071b16;font-weight:bold;font-size:15px;margin-top:13px;width:100%;cursor:pointer}
+textarea{min-height:120px;resize:vertical}
+button{width:100%;padding:14px;border:0;border-radius:8px;background:#20b981;color:#071b16;font-weight:bold;font-size:15px;margin-top:12px}
 .secondary{background:#34445d;color:white}
-.status{padding:12px;background:#293a52;border-radius:8px;color:#cbd8e8;line-height:1.7}
-small{color:#aab8ca}
+.status{background:#293a52;padding:12px;border-radius:8px;line-height:1.7;color:#cbd8e8}
 </style>
 </head>
 <body>
 <header>
 <h1>MyTube AI 🚀</h1>
-<p>My Personal AI YouTube Automation Tool</p>
+<p>Your Personal YouTube Automation Studio</p>
 </header>
 <main>
+
 <div class="card">
 <h2>📺 Channel Settings</h2>
 <label>Channel Name</label>
-<input id="channel" placeholder="Enter YouTube channel name">
+<input id="channel" placeholder="Enter channel name">
+<label>YouTube Channel URL</label>
+<input id="channelUrl" placeholder="https://youtube.com/@channel">
 <label>Video Format</label>
 <select id="format">
-<option>Shorts</option>
-<option>Long Video</option>
-<option>Both</option>
+<option>Shorts</option><option>Long Video</option><option>Both</option>
 </select>
-<label>Video Language</label>
+<label>Language</label>
 <select id="language">
-<option>Urdu</option>
-<option>English</option>
-<option>Hindi</option>
+<option>Urdu</option><option>English</option><option>Hindi</option>
 </select>
 </div>
+
 <div class="card">
 <h2>🎬 Create New Video</h2>
 <label>Video Topic</label>
-<input id="topic" placeholder="Enter your video topic">
-<label>Video Duration</label>
+<input id="topic" placeholder="Enter video topic">
+<label>Duration</label>
 <select id="duration">
 <option>30 Seconds</option>
 <option>60 Seconds</option>
@@ -66,95 +64,153 @@ small{color:#aab8ca}
 <option>English Male Voice</option>
 <option>English Female Voice</option>
 </select>
-<button onclick="makePrompt()">✨ Generate Video Production Prompt</button>
+<button onclick="generate()">✨ Generate AI Production Prompt</button>
 </div>
+
 <div class="card">
-<h2>📝 AI Production Prompt</h2>
-<textarea id="prompt" placeholder="Your production prompt will appear here..." readonly></textarea>
-<button onclick="copyPrompt()">📋 Copy Prompt</button>
+<h2>🤖 AI Production Prompt</h2>
+<textarea id="prompt" placeholder="Your prompt will appear here..." readonly></textarea>
+<button onclick="copyText('prompt')">📋 Copy Prompt</button>
 </div>
+
 <div class="card">
-<h2>📄 Video Script</h2>
-<textarea id="script" placeholder="Paste your AI-generated script here..."></textarea>
-<button class="secondary" onclick="approve()">✅ Approve Script</button>
-<p id="approval" class="status">Waiting for your approval.</p>
+<h2>📝 Video Script</h2>
+<textarea id="script" placeholder="Paste your AI-generated script here"></textarea>
+<button onclick="approve()">✅ Approve Script</button>
+<p class="status" id="approval">Waiting for your approval.</p>
 </div>
+
+<div class="card">
+<h2>🎥 Video Production</h2>
+<label>Final Video URL</label>
+<input id="videoUrl" placeholder="Paste generated video URL">
+<label>Production Status</label>
+<p class="status" id="production">Waiting for video production.</p>
+</div>
+
 <div class="card">
 <h2>🔎 YouTube SEO</h2>
 <label>Video Title</label>
-<input id="title" placeholder="Enter video title">
+<input id="title" placeholder="Enter title">
 <label>Description</label>
-<textarea id="description" placeholder="Enter video description"></textarea>
+<textarea id="description" placeholder="Enter description"></textarea>
 <label>Tags</label>
-<input id="tags" placeholder="Enter video tags">
+<input id="tags" placeholder="Enter tags">
+<button onclick="copySEO()">📋 Copy SEO Details</button>
 </div>
+
 <div class="card">
 <h2>📤 YouTube Upload</h2>
+<label>Upload Privacy</label>
+<select id="privacy">
+<option>Private</option>
+<option>Unlisted</option>
+<option>Public</option>
+</select>
 <p class="status" id="uploadStatus">
-YouTube connection: Not configured<br>
-Upload status: Waiting for backend integration.
+YouTube: Not connected<br>
+Upload: Backend integration required.
 </p>
-<button class="secondary" onclick="alert('YouTube API and secure authorization must be connected before uploading.')">
-Connect YouTube (Setup Required)
+<button class="secondary" onclick="alert('YouTube API backend and secure authorization are required before uploading.')">
+Connect YouTube
 </button>
+<button onclick="saveData()">💾 Save Project</button>
 </div>
+
+<small>MyTube AI — Your Personal Video Studio</small>
 </main>
+
 <script>
-function makePrompt(){
-const channel=document.getElementById('channel').value;
-const topic=document.getElementById('topic').value;
-const format=document.getElementById('format').value;
-const language=document.getElementById('language').value;
-const duration=document.getElementById('duration').value;
-const voice=document.getElementById('voice').value;
-if(!channel || !topic){
+function generate(){
+const channel=document.getElementById('channel').value.trim();
+const topic=document.getElementById('topic').value.trim();
+if(!channel||!topic){
 alert('Please enter channel name and video topic.');
 return;
 }
-const p=`You are a professional YouTube video producer.
+const p=`You are a professional YouTube video creator.
 
-Channel: ${channel}
-Topic: ${topic}
-Format: ${format}
-Language: ${language}
-Duration: ${duration}
-Voice: ${voice}
+CHANNEL: ${channel}
+TOPIC: ${topic}
+FORMAT: ${format.value}
+LANGUAGE: ${language.value}
+DURATION: ${duration.value}
+VOICE: ${voice.value}
 
 Create a complete original video package.
 
-1. Write an engaging script with a strong hook.
-2. Divide the script into scenes.
-3. Give detailed visual prompts for every scene.
-4. Provide voiceover text.
-5. Suggest background music and sound effects.
-6. Create an attractive YouTube title.
-7. Write an SEO-friendly description.
-8. Suggest relevant tags and hashtags.
-9. Suggest a thumbnail concept.
+1. Strong opening hook.
+2. Complete engaging script.
+3. Scene-by-scene breakdown.
+4. Detailed AI visual prompts.
+5. Voiceover text.
+6. Background music and sound effects.
+7. YouTube SEO title.
+8. SEO description.
+9. Relevant tags and hashtags.
+10. Thumbnail concept.
 
-Make the content engaging, accurate and suitable for YouTube.
-Return each section separately.`;
+Keep facts accurate and content original.
+Return every section separately.`;
+
 document.getElementById('prompt').value=p;
+saveData();
 }
-function copyPrompt(){
-const p=document.getElementById('prompt');
-if(!p.value){alert('First generate your prompt.');return;}
-p.select();
-if(navigator.clipboard && window.isSecureContext){
-navigator.clipboard.writeText(p.value).then(()=>alert('Prompt copied!'));
-}else{
-document.execCommand('copy');
-alert('Prompt copied!');
+
+function copyText(id){
+const el=document.getElementById(id);
+if(!el.value){alert('Nothing to copy.');return;}
+navigator.clipboard.writeText(el.value)
+.then(()=>alert('Copied successfully!'))
+.catch(()=>{el.select();document.execCommand('copy');alert('Copied!');});
 }
-}
+
 function approve(){
-const script=document.getElementById('script').value.trim();
-if(!script){
-alert('Please add your script first.');
+if(!script.value.trim()){
+alert('Please enter your script first.');
 return;
 }
-document.getElementById('approval').innerText='Script approved by you. Ready for the next production stage.';
+document.getElementById('approval').innerText=
+'✅ Script approved by you. Ready for production.';
+document.getElementById('production').innerText=
+'Script approved. Video generation service needs to be connected.';
+saveData();
 }
+
+function copySEO(){
+const data=`Title: ${title.value}
+
+Description:
+${description.value}
+
+Tags:
+${tags.value}`;
+if(!title.value&&!description.value&&!tags.value){
+alert('Enter SEO details first.');
+return;
+}
+navigator.clipboard.writeText(data)
+.then(()=>alert('SEO details copied!'))
+.catch(()=>alert('Please copy manually.'));
+}
+
+function saveData(){
+const ids=['channel','channelUrl','format','language',
+'topic','duration','voice','prompt','script','videoUrl',
+'title','description','tags','privacy'];
+const data={};
+ids.forEach(id=>data[id]=document.getElementById(id).value);
+localStorage.setItem('mytubeProject',JSON.stringify(data));
+}
+
+function loadData(){
+const data=JSON.parse(localStorage.getItem('mytubeProject')||'{}');
+Object.keys(data).forEach(id=>{
+if(document.getElementById(id))
+document.getElementById(id).value=data[id];
+});
+}
+loadData();
 </script>
 </body>
 </html>
